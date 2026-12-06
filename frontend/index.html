@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarePulse CAMS &mdash; Clinic Appointment Management System</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <!-- Global Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <div class="brand" id="brand-logo">
+        <span class="brand-badge">+</span>
+        <div>
+          <div class="brand-title">CarePulse Clinic</div>
+          <div class="brand-sub">Appointment Management System</div>
+        </div>
+      </div>
+
+      <nav id="main-nav" class="nav-links hidden" aria-label="Main Navigation"></nav>
+
+      <div class="nav-actions">
+        <a href="/apidocs" target="_blank" class="btn btn-ghost btn-sm" id="swagger-link">Swagger API</a>
+        <div id="user-pill" class="user-pill hidden">
+          <span id="user-pill-name"></span>
+          <span id="user-pill-role" class="role-tag"></span>
+        </div>
+        <button id="logout-btn" class="btn btn-outline btn-sm hidden" type="button">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Loading Overlay -->
+  <div id="loading-bar" class="loading-bar hidden"></div>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- AUTHENTICATION SECTION -->
+    <section id="auth-section" class="auth-grid">
+      <div class="hero-card">
+        <span class="eyebrow">CSE 3206 Capstone &bull; Smart Healthcare Scheduling</span>
+        <h1>Seamless Clinic Appointments for Patients, Doctors &amp; Admins</h1>
+        <p class="hero-copy">
+          Search specialists by department, view real-time open consultation slots,
+          book safely with automatic double-booking and duplicate-booking protection,
+          and manage clinical schedules in one unified portal.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">&#10003; Role-Based JWT Security (Patient, Doctor, Admin)</div>
+          <div class="feature-item">&#10003; Real-Time Slot Availability &amp; Conflict Guard</div>
+          <div class="feature-item">&#10003; Automated In-App Notifications &amp; Swagger OpenAPI 3.0</div>
+        </div>
+
+        <div class="demo-box">
+          <div class="demo-title">Quick Demo Login Fill:</div>
+          <div class="demo-buttons">
+            <button type="button" class="btn btn-soft btn-sm" id="demo-patient-btn">Patient (Ayesha)</button>
+            <button type="button" class="btn btn-soft btn-sm" id="demo-doctor-btn">Doctor (Dr. Tariq)</button>
+            <button type="button" class="btn btn-soft btn-sm" id="demo-admin-btn">Admin</button>
+          </div>
+          <div class="demo-creds">
+            <span>Patient: <code>ayesha@clinic.com</code> / <code>Patient@123</code></span>
+            <span>Doctor: <code>tariq@clinic.com</code> / <code>Doctor@123</code></span>
+            <span>Admin: <code>admin@clinic.com</code> / <code>Admin@123</code></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card auth-card">
+        <div class="tabs-header">
+          <button type="button" class="tab-btn active" id="tab-login-btn">Sign In</button>
+          <button type="button" class="tab-btn" id="tab-register-btn">Patient Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="form-stack">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required placeholder="you@clinic.com" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="Enter password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">Sign In</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="form-stack hidden">
+          <div class="form-group">
+            <label for="reg-name">Full Name *</label>
+            <input type="text" id="reg-name" required minlength="2" placeholder="e.g. Nadia Karim" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-email">Email Address *</label>
+              <input type="email" id="reg-email" required placeholder="nadia@clinic.com" />
+            </div>
+            <div class="form-group">
+              <label for="reg-phone">Phone</label>
+              <input type="text" id="reg-phone" placeholder="+88017..." />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-password">Password * (min 6 chars)</label>
+              <input type="password" id="reg-password" required minlength="6" placeholder="Create password" />
+            </div>
+            <div class="form-group">
+              <label for="reg-blood">Blood Group</label>
+              <select id="reg-blood">
+                <option value="">Select</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-address">Address</label>
+            <input type="text" id="reg-address" placeholder="City, Country" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="register-submit-btn">Create Patient Account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED PORTAL VIEW -->
+    <section id="portal-section" class="hidden">
+      <div id="portal-content"></div>
+    </section>
+  </main>
+
+  <!-- Booking Modal -->
+  <div id="booking-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-doctor-title">Book Appointment</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="close-booking-modal">&times;</button>
+      </div>
+      <p id="modal-doctor-meta" class="muted"></p>
+
+      <form id="booking-form" class="form-stack">
+        <input type="hidden" id="booking-doctor-id" />
+        <div class="form-group">
+          <label>Select Available Time Slot *</label>
+          <div id="modal-slots-grid" class="slots-grid"></div>
+          <input type="hidden" id="booking-schedule-id" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="booking-type">Consultation Type</label>
+            <select id="booking-type">
+              <option value="standard">Standard (Base Fee)</option>
+              <option value="urgent">Urgent Priority (+50% Fee)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Estimated Fee</label>
+            <div id="booking-fee-preview" class="fee-preview">BDT 0</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="booking-reason">Reason for Visit</label>
+          <textarea id="booking-reason" rows="3" placeholder="Briefly describe symptoms or consultation reason..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cancel-booking-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="confirm-booking-btn">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/patient.js"></script>
+  <script src="/static/js/doctor.js"></script>
+  <script src="/static/js/admin.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
