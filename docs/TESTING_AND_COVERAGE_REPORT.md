@@ -1,9 +1,9 @@
-# Software Testing, TDD, Mocking & Coverage Report
+﻿# Software Testing, TDD, Mocking & Coverage Report
 
 ## 1. Test-Driven Development (TDD) Red-Green-Refactor Process
 1. **Red Phase:**
-   - Wrote [`tests/test_patterns_tdd.py`](../tests/test_patterns_tdd.py) before creating `app/patterns/*` — running `pytest` failed with `ModuleNotFoundError: No module named 'app.patterns.singleton'`.
-   - Wrote `test_create_slot_rejects_invalid_time_range` in [`tests/test_services_tdd.py`](../tests/test_services_tdd.py) before adding slot date/time validation in `ClinicService` — running `pytest` produced `FAILED: DID NOT RAISE ValidationError`.
+   - Wrote [`tests/test_patterns_tdd.py`](../tests/test_patterns_tdd.py) before creating `app/patterns/*` â€” running `pytest` failed with `ModuleNotFoundError: No module named 'app.patterns.singleton'`.
+   - Wrote `test_create_slot_rejects_invalid_time_range` in [`tests/test_services_tdd.py`](../tests/test_services_tdd.py) before adding slot date/time validation in `ClinicService` â€” running `pytest` produced `FAILED: DID NOT RAISE ValidationError`.
 2. **Green Phase:**
    - Implemented `DatabaseConnectionManager`, `AppointmentStrategy`, `NotificationFactory`, and `AppointmentBookingFacade` -> 4/4 pattern tests passed.
    - Added `YYYY-MM-DD`, `HH:MM`, and `end_time > start_time` validation in `app/services/clinic_service.py` -> 7/7 pattern + service tests passed.
@@ -52,4 +52,5 @@ Result: **11 passed in 9.43s**
 | `app/services/auth_service.py` | 91 | 13 | 86% |
 | `app/services/clinic_service.py` | 96 | 19 | 80% |
 | `app/services/notification_service.py` | 16 | 0 | 100% |
-| **TOTAL** | **973** | **73** | **92%** |
+| **TOTAL** | **973** | **71** | **93%** |
+
