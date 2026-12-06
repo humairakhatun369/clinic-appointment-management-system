@@ -1,0 +1,7 @@
+# Self-Directed Learning Log (Swagger / OpenAPI 3.0)
+
+| Entry | Activity & Topic | Resource / Practice | Key Takeaway | Challenge & Resolution |
+|---|---|---|---|---|
+| **Day 1** | Explored OpenAPI 3.0.3 structure (`info`, `components/securitySchemes`, `paths`) vs. OpenAPI 2.0 (Swagger 2.0). | Swagger OpenAPI 3.0 Specification Guide; Flask blueprint documentation. | OpenAPI 3.0 cleanly separates reusable schemas and JWT `http/bearer` auth from individual route definitions. | Initially considered `flasgger`, which defaults to older Swagger 2.0 and failed fast wheel installation on Python 3.14; switched to a clean `docs/openapi.yaml` + `PyYAML` + Swagger UI 5 integration. |
+| **Day 2** | Authored `docs/openapi.yaml` for Auth, Clinic Directory, Schedules, Appointments, Admin, and Notifications. | Project REST routes (`app/routes/*.py`). | Documented exact `401`, `403`, `404`, and `409 Conflict` error schemas alongside `200`/`201` responses. | Ensuring JWT Bearer authentication persisted across requests in Swagger UI; resolved by setting `persistAuthorization: true` in `SwaggerUIBundle`. |
+| **Day 3** | Integrated `GET /api/openapi.json`, `GET /apidocs/`, and automated CI schema validation. | `pytest`, Selenium WebDriver, GitHub Actions YAML runner. | Automated tests now verify both the live Swagger UI HTML and the validity of `docs/openapi.yaml` on every commit. | Caught minor mismatch in initial health check metadata during branch merge with `feature/health-cors-headers` and resolved the merge conflict cleanly in `app/__init__.py`. |
