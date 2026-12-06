@@ -1,0 +1,419 @@
+openapi: 3.0.3
+info:
+  title: Clinic Appointment Management System (CAMS) API
+  version: 1.0.0
+  description: >
+    RESTful API for the CSE 3206 Clinic Appointment Management System supporting
+    Patient, Doctor, and Admin workflows with JWT Bearer authentication,
+    conflict-free scheduling, and automated notifications.
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local Development Server
+tags:
+  - name: Health
+    description: Service health and OpenAPI schema endpoints
+  - name: Auth & Profile
+    description: Registration, JWT login, and patient profile management
+  - name: Clinic Directory & Schedules
+    description: Departments, doctor search/filtering, and availability slots
+  - name: Appointments
+    description: Conflict-free booking, cancellation, and status lifecycle
+  - name: Admin
+    description: Department CRUD, doctor onboarding, patient directory, and clinic KPIs
+  - name: Notifications
+    description: User notification feed and read-status updates
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "This time slot is already booked (double booking prevented)."
+    RegisterRequest:
+      type: object
+      required: [full_name, email, password]
+      properties:
+        full_name: { type: string, example: "Nadia Karim" }
+        email: { type: string, format: email, example: "nadia@clinic.com" }
+        password: { type: string, minLength: 6, example: "Patient@123" }
+        phone: { type: string, example: "+8801711111111" }
+        date_of_birth: { type: string, example: "2000-04-12" }
+        gender: { type: string, example: "Female" }
+        blood_group: { type: string, example: "A+" }
+        address: { type: string, example: "Rajshahi, Bangladesh" }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, example: "ayesha@clinic.com" }
+        password: { type: string, example: "Patient@123" }
+    SlotCreateRequest:
+      type: object
+      required: [slot_date, start_time, end_time]
+      properties:
+        slot_date: { type: string, example: "2026-12-15" }
+        start_time: { type: string, example: "09:00" }
+        end_time: { type: string, example: "09:30" }
+    BookAppointmentRequest:
+      type: object
+      required: [doctor_id, schedule_id]
+      properties:
+        doctor_id: { type: integer, example: 1 }
+        schedule_id: { type: integer, example: 2 }
+        appointment_type: { type: string, enum: [standard, urgent], example: "standard" }
+        reason: { type: string, example: "Follow-up cardiac consultation" }
+    StatusUpdateRequest:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [confirmed, completed, cancelled], example: "confirmed" }
+        notes: { type: string, example: "Vitals normal; continue medication." }
+    DepartmentRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, example: "Orthopedics" }
+        description: { type: string, example: "Bone, joint, and trauma specialists." }
+    DoctorCreateRequest:
+      type: object
+      required: [full_name, email, department_id, specialization]
+      properties:
+        full_name: { type: string, example: "Dr. Imran Ali" }
+        email: { type: string, format: email, example: "imran@clinic.com" }
+        password: { type: string, example: "Doctor@123" }
+        phone: { type: string, example: "+8801700000099" }
+        department_id: { type: integer, example: 1 }
+        specialization: { type: string, example: "Senior Cardiologist" }
+        qualification: { type: string, example: "MBBS, FCPS" }
+        experience_years: { type: integer, example: 9 }
+        consultation_fee: { type: number, example: 850.0 }
+        bio: { type: string, example: "Experienced consultant." }
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Service health check
+      responses:
+        "200":
+          description: Service operational status
+  /api/auth/register:
+    post:
+      tags: [Auth & Profile]
+      summary: Register a new patient account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201": { description: Patient registered and JWT issued }
+        "400": { description: Validation error }
+        "409": { description: Email already exists }
+  /api/auth/login:
+    post:
+      tags: [Auth & Profile]
+      summary: Authenticate user and issue JWT Bearer token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200": { description: Login successful }
+        "401": { description: Invalid credentials }
+  /api/auth/me:
+    get:
+      tags: [Auth & Profile]
+      summary: Get current authenticated user profile
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Current user details }
+        "401": { description: Unauthorized }
+  /api/patients/profile:
+    get:
+      tags: [Auth & Profile]
+      summary: Get authenticated patient profile
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Patient profile }
+    put:
+      tags: [Auth & Profile]
+      summary: Update authenticated patient profile
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name: { type: string }
+                phone: { type: string }
+                blood_group: { type: string }
+                address: { type: string }
+                emergency_contact: { type: string }
+      responses:
+        "200": { description: Profile updated }
+  /api/departments:
+    get:
+      tags: [Clinic Directory & Schedules]
+      summary: List all clinic departments
+      responses:
+        "200": { description: Department list }
+  /api/doctors:
+    get:
+      tags: [Clinic Directory & Schedules]
+      summary: Search and filter doctors
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: department_id
+          schema: { type: integer }
+        - in: query
+          name: specialization
+          schema: { type: string }
+        - in: query
+          name: available_only
+          schema: { type: boolean }
+      responses:
+        "200": { description: Filtered doctor list }
+  /api/doctors/{doctor_id}:
+    get:
+      tags: [Clinic Directory & Schedules]
+      summary: Get doctor details by ID
+      parameters:
+        - in: path
+          name: doctor_id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Doctor profile }
+        "404": { description: Doctor not found }
+  /api/doctors/{doctor_id}/slots:
+    get:
+      tags: [Clinic Directory & Schedules]
+      summary: List doctor schedule slots
+      parameters:
+        - in: path
+          name: doctor_id
+          required: true
+          schema: { type: integer }
+        - in: query
+          name: date
+          schema: { type: string }
+        - in: query
+          name: open_only
+          schema: { type: boolean }
+      responses:
+        "200": { description: Doctor schedule slots }
+  /api/schedules/mine:
+    get:
+      tags: [Clinic Directory & Schedules]
+      summary: List logged-in doctor's own schedule slots
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Doctor slots }
+  /api/schedules:
+    post:
+      tags: [Clinic Directory & Schedules]
+      summary: Create a new availability slot (Doctor only)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SlotCreateRequest" }
+      responses:
+        "201": { description: Slot created }
+        "409": { description: Duplicate slot }
+  /api/schedules/{slot_id}:
+    delete:
+      tags: [Clinic Directory & Schedules]
+      summary: Delete an unbooked slot (Doctor only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: slot_id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Slot deleted }
+        "409": { description: Cannot delete booked slot }
+  /api/appointments:
+    get:
+      tags: [Appointments]
+      summary: List appointments scoped by authenticated role
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [pending, confirmed, completed, cancelled] }
+      responses:
+        "200": { description: Appointment history and active bookings }
+    post:
+      tags: [Appointments]
+      summary: Book an appointment (Patient only, prevents double/duplicate booking)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookAppointmentRequest" }
+      responses:
+        "201": { description: Appointment created }
+        "409":
+          description: Double or duplicate booking conflict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /api/appointments/{appointment_id}/cancel:
+    patch:
+      tags: [Appointments]
+      summary: Cancel an appointment and release the slot
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: appointment_id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Appointment cancelled }
+  /api/appointments/{appointment_id}/status:
+    patch:
+      tags: [Appointments]
+      summary: Update appointment status (Doctor or Admin)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: appointment_id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatusUpdateRequest" }
+      responses:
+        "200": { description: Status updated }
+  /api/admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Get clinic-wide KPIs and appointment status breakdown
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Clinic dashboard metrics }
+  /api/admin/patients:
+    get:
+      tags: [Admin]
+      summary: List all registered patients (Admin only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Patient directory }
+  /api/admin/departments:
+    post:
+      tags: [Admin]
+      summary: Create a department (Admin only)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DepartmentRequest" }
+      responses:
+        "201": { description: Department created }
+  /api/admin/departments/{dept_id}:
+    put:
+      tags: [Admin]
+      summary: Update a department (Admin only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: dept_id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DepartmentRequest" }
+      responses:
+        "200": { description: Department updated }
+    delete:
+      tags: [Admin]
+      summary: Delete a department (Admin only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: dept_id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Department deleted }
+  /api/admin/doctors:
+    post:
+      tags: [Admin]
+      summary: Onboard a new doctor account (Admin only)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DoctorCreateRequest" }
+      responses:
+        "201": { description: Doctor created }
+  /api/admin/doctors/{doctor_id}:
+    put:
+      tags: [Admin]
+      summary: Update doctor details or availability (Admin only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: doctor_id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                consultation_fee: { type: number }
+                is_available: { type: integer }
+                specialization: { type: string }
+      responses:
+        "200": { description: Doctor updated }
+  /api/notifications:
+    get:
+      tags: [Notifications]
+      summary: List authenticated user's notifications
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Notification feed }
+  /api/notifications/{notification_id}/read:
+    patch:
+      tags: [Notifications]
+      summary: Mark a notification as read
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: notification_id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Marked read }
+  /api/notifications/read-all:
+    patch:
+      tags: [Notifications]
+      summary: Mark all notifications as read
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: All notifications marked read }
