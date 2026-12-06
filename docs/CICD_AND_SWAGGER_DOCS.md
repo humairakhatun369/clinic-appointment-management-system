@@ -13,7 +13,7 @@ In CSE 3206 labs, we practiced Git, process models, design patterns, and unit te
 | **CI Validation** | Automated YAML parsing & path verification in GitHub Actions | Cannot be validated automatically | Requires Newman CLI setup |
 
 ### Real Implementation in This Project
-1. **Contract Specification:** [`docs/openapi.yaml`](../docs/openapi.yaml) defines all 19 API path entries, `BearerAuth` JWT security scheme, and reusable request/error schemas (`RegisterRequest`, `BookAppointmentRequest`, `StatusUpdateRequest`, `ErrorResponse`, etc.).
+1. **Contract Specification:** [`docs/openapi.yaml`](../docs/openapi.yaml) defines all 24 API path entries, `BearerAuth` JWT security scheme, and reusable request/error schemas (`RegisterRequest`, `BookAppointmentRequest`, `StatusUpdateRequest`, `ErrorResponse`, etc.).
 2. **Backend Serving:** [`app/routes/docs_routes.py`](../app/routes/docs_routes.py) parses `docs/openapi.yaml` with `PyYAML`, serves raw JSON at `GET /api/openapi.json`, and mounts interactive Swagger UI 5 at `GET /apidocs/`.
 3. **Verification:** Covered by `test_health_and_swagger_endpoints` in `tests/test_api_integration.py`, Selenium UI test, and GitHub Actions YAML validation step.
 
