@@ -15,7 +15,7 @@ from app.repositories import (
     ScheduleRepository,
     UserRepository,
 )
-from app.routes import admin_bp, appointment_bp, auth_bp, clinic_bp, notification_bp
+from app.routes import admin_bp, appointment_bp, auth_bp, clinic_bp, docs_bp, notification_bp
 from app.services import AuthService, ClinicService, NotificationService
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -64,6 +64,7 @@ def create_app(db_path: str | None = None, seed: bool = True, gateway=None) -> F
     app.register_blueprint(appointment_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(notification_bp)
+    app.register_blueprint(docs_bp)
 
     @app.get("/api/health")
     def health_check():
@@ -71,6 +72,7 @@ def create_app(db_path: str | None = None, seed: bool = True, gateway=None) -> F
             "status": "ok",
             "service": AppConfig.APP_TITLE,
             "version": AppConfig.APP_VERSION,
+            "swagger_docs": "/apidocs",
         }), 200
 
     @app.get("/")
