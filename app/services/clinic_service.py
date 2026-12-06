@@ -1,3 +1,4 @@
+from datetime import datetime
 from werkzeug.security import generate_password_hash
 from app.exceptions import ConflictError, NotFoundError, ValidationError
 
@@ -124,9 +125,20 @@ class ClinicService:
         doctor = self.get_doctor_by_user(doctor_user_id)
         if not slot_date or not start_time or not end_time:
             raise ValidationError("slot_date, start_time, and end_time are required.")
-        if self.schedule_repo.get_slot_by_doctor_time(doctor["id"], slot_date, start_time):
+        try:
+            datetime.strptime(slot_date.strip(), "%Y-%m-%d")
+        except ValueError as exc:
+            raise ValidationError("slot_date must follow YYYY-MM-DD format.") from exc
+        try:
+            t_start = datetime.strptime(start_time.strip(), "%H:%M")
+            t_end = datetime.strptime(end_time.strip(), "%H:%M")
+        except ValueError as exc:
+            raise ValidationError("start_time and end_time must follow HH:MM format.") from exc
+        if t_end <= t_start:
+            raise ValidationError("end_time must be after start_time.")
+        if self.schedule_repo.get_slot_by_doctor_time(doctor["id"], slot_date.strip(), start_time.strip()):
             raise ConflictError("A schedule slot already exists at this date and start time.")
-        return self.schedule_repo.create_slot(doctor["id"], slot_date, start_time, end_time)
+        return self.schedule_repo.create_slot(doctor["id"], slot_date.strip(), start_time.strip(), end_time.strip())
 
     def delete_slot_for_doctor_user(self, doctor_user_id: int, slot_id: int) -> bool:
         doctor = self.get_doctor_by_user(doctor_user_id)
