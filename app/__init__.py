@@ -65,12 +65,20 @@ def create_app(db_path: str | None = None, seed: bool = True, gateway=None) -> F
     app.register_blueprint(admin_bp)
     app.register_blueprint(notification_bp)
 
+    @app.after_request
+    def add_cors_headers(response):
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+        return response
+
     @app.get("/api/health")
     def health_check():
         return jsonify({
             "status": "ok",
             "service": AppConfig.APP_TITLE,
             "version": AppConfig.APP_VERSION,
+            "database": "sqlite3",
         }), 200
 
     @app.get("/")
